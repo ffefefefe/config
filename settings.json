@@ -1,0 +1,22 @@
+{
+  "max_age_hours": 48,
+  "max_configs": 0,
+  "protocols": ["vless", "vmess", "ss"],
+  "ss_methods": ["aes-128-gcm", "aes-256-gcm", "chacha20-ietf-poly1305", "chacha20-poly1305"],
+  "exclude_transports": [],
+  "drop_obvious_bad": true,
+  "name_prefix": "monsmain",
+  "name_with_channel": false,
+  "max_failed_channels": 0,
+  "write_base64": true,
+  "max_parallel_channels": 4,
+  "max_messages_per_channel": 1000,
+  "max_pages_per_channel": 40,
+  "timeout_seconds": 20,
+  "max_retries": 4,
+  "retry_backoff_seconds": 2,
+  "request_delay_seconds": 1,
+  "output_file": "sub.txt",
+  "base64_file": "sub_b64.txt",
+  "state_file": "state.json"
+}
