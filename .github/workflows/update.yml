@@ -1,0 +1,56 @@
+name: Update Subscription
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-subscription
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Collect and build subscription
+        run: python main.py
+
+      - name: Commit changes
+        run: |
+          if [ -z "$(git status --porcelain -- sub.txt sub_b64.txt state.json)" ]; then
+            echo "no changes, nothing to commit"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for file in sub.txt sub_b64.txt state.json; do
+            if [ -e "$file" ]; then
+              git add "$file"
+            fi
+          done
+          git commit -m "Update subscription"
+          for attempt in 1 2 3; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::Failed to push subscription files to GitHub"
+          exit 1
